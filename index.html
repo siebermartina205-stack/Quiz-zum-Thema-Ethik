@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethik-Quiz: Prinzipien & Dilemma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .correct {
+            background-color: #22c55e !important;
+            border-color: #16a34a !important;
+            color: white !important;
+        }
+        .wrong {
+            background-color: #ef4444 !important;
+            border-color: #dc2626 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        <!-- Progress Bar -->
+        <div class="h-2 bg-slate-100 w-full">
+            <div id="progress-bar" class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div class="p-6 md:p-8">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-xl font-bold text-slate-800">Ethik in der Pflege</h1>
+                <span id="question-counter" class="px-3 py-1 bg-blue-50 text-blue-600 text-sm font-semibold rounded-full border border-blue-100">
+                    Frage 1/10
+                </span>
+            </div>
+
+            <!-- Question Content -->
+            <div id="question-area">
+                <h2 id="question-text" class="text-2xl font-bold text-slate-900 mb-6 leading-tight">
+                    Lade Frage...
+                </h2>
+
+                <div id="options-container" class="grid grid-cols-1 gap-4 mb-8">
+                    <!-- Buttons will be injected here -->
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="hidden p-4 rounded-xl mb-6 border transition-all duration-300">
+                    <p id="feedback-text" class="font-semibold mb-1"></p>
+                    <p id="explanation-text" class="text-sm opacity-90"></p>
+                </div>
+            </div>
+
+            <!-- Footer / Navigation -->
+            <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                <div id="score-display" class="text-slate-500 font-medium">
+                    Punkte: 0
+                </div>
+                <button id="next-btn" class="hidden px-6 py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50">
+                    Nächste Frage
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Screen (Hidden by default) -->
+    <div id="results-screen" class="hidden w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 text-center border border-slate-200">
+        <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <h2 class="text-3xl font-bold text-slate-900 mb-2">Quiz beendet!</h2>
+        <p class="text-slate-500 mb-6">Du hast deine Kenntnisse zur Pflegeethik unter Beweis gestellt.</p>
+        
+        <div class="bg-slate-50 rounded-xl p-6 mb-8 border border-slate-100">
+            <p class="text-sm text-slate-500 uppercase tracking-wider font-bold mb-1">Deine Punktzahl</p>
+            <div class="text-5xl font-black text-blue-600">
+                <span id="final-score">0</span><span class="text-2xl text-slate-400">/10</span>
+            </div>
+        </div>
+
+        <button onclick="restartQuiz()" class="w-full py-4 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all">
+            Quiz neu starten
+        </button>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Was bedeutet das Wort „Autonomie“ in der Pflegepraxis?",
+                options: [
+                    { text: "Die FaGe entscheidet, was für den Klienten am besten ist.", correct: false },
+                    { text: "Das Recht des Klienten auf Selbstbestimmung und eigene Entscheidungen.", correct: true },
+                    { text: "Dass alle Klienten im Haus die exakt gleiche Pflege erhalten.", correct: false },
+                    { text: "Dass die Angehörigen die gesamte Verantwortung übernehmen.", correct: false }
+                ],
+                explanation: "Autonomie leitet sich aus dem Griechischen ab (selbstgesetzgebend) und steht für das Recht des Individuums auf freie Entscheidung."
+            },
+            {
+                question: "Welches Prinzip wendet eine FaGe an, wenn sie eine Sturzmatte vor das Bett eines gefährdeten Klienten legt?",
+                options: [
+                    { text: "Gerechtigkeit", correct: false },
+                    { text: "Gutes tun (Wohltun)", correct: false },
+                    { text: "Nicht-Schaden (Vermeidung von Leid/Gefahren)", correct: true },
+                    { text: "Schweigepflicht", correct: false }
+                ],
+                explanation: "Das Prinzip der Non-Malefizienz (Nicht-Schaden) verpflichtet Pflegefachpersonen, Risiken zu minimieren und Unfälle zu verhindern."
+            },
+            {
+                question: "Eine Klientin lehnt es ab, heute zu duschen. Die FaGe akzeptiert diesen Wunsch. Welches Prinzip steht hier im Vordergrund?",
+                options: [
+                    { text: "Autonomie", correct: true },
+                    { text: "Gerechtigkeit", correct: false },
+                    { text: "Nicht-Schaden", correct: false },
+                    { text: "Wirtschaftlichkeit", correct: false }
+                ],
+                explanation: "Selbst wenn die Körperpflege aus hygienischer Sicht sinnvoll wäre, überwiegt der Wille der urteilsfähigen Klientin."
+            },
+            {
+                question: "Was beschreibt das Prinzip „Gutes tun“ (Benefizienz) am treffendsten?",
+                options: [
+                    { text: "Dem Klienten jeden Wunsch erfüllen, auch wenn es ihm schadet.", correct: false },
+                    { text: "Massnahmen ergreifen, die die Gesundheit und das Wohl des Klienten fördern.", correct: true },
+                    { text: "Den Klienten finanziell unterstützen.", correct: false },
+                    { text: "Nur die Aufgaben erledigen, die der FaGe Freude bereiten.", correct: false }
+                ],
+                explanation: "Gutes tun bedeutet das aktive Fördern von Wohlbefinden und Gesundheit über das blosse Nicht-Schaden hinaus."
+            },
+            {
+                question: "Wie definiert man ein „ethisches Dilemma“?",
+                options: [
+                    { text: "Wenn man zu spät zum Dienst erscheint.", correct: false },
+                    { text: "Wenn ein Klient mit der Qualität des Essens unzufrieden ist.", correct: false },
+                    { text: "Eine Situation, in der man zwischen zwei wichtigen Werten wählen muss und keinen perfekt erfüllen kann.", correct: true },
+                    { text: "Wenn das Dokumentationssystem am Computer abstürzt.", correct: false }
+                ],
+                explanation: "Ein Dilemma ist eine ethische 'Zwickmühle', bei der jede Handlungsoption einen anderen wichtigen moralischen Wert verletzt."
+            },
+            {
+                question: "Welches Prinzip verlangt von der FaGe, ihre Zeit und Aufmerksamkeit fair auf alle Klienten der Abteilung aufzuteilen?",
+                options: [
+                    { text: "Autonomie", correct: false },
+                    { text: "Gerechtigkeit", correct: true },
+                    { text: "Gutes tun", correct: false },
+                    { text: "Nicht-Schaden", correct: false }
+                ],
+                explanation: "Gerechtigkeit (Justice) fordert die unvoreingenommene und bedarfsgerechte Verteilung von knappen Ressourcen wie Zeit."
+            },
+            {
+                question: "Eine FaGe führt eine korrekte Händedesinfektion durch, um Keimverschleppung zu verhindern. Welchem Prinzip folgt sie primär?",
+                options: [
+                    { text: "Gerechtigkeit", correct: false },
+                    { text: "Nicht-Schaden (Infektionsprävention)", correct: true },
+                    { text: "Autonomie", correct: false },
+                    { text: "Diskretion", correct: false }
+                ],
+                explanation: "Händehygiene verhindert aktiv die Schädigung des Patienten durch exogene Infektionen."
+            },
+            {
+                question: "Ein sehr schwacher Klient möchte keine Hilfe beim Essen annehmen. Welcher ethische Konflikt entsteht hier?",
+                options: [
+                    { text: "Autonomie (Wille des Klienten) vs. Gutes tun (Erhalt der Kräfte)", correct: true },
+                    { text: "Gerechtigkeit vs. Schweigepflicht", correct: false },
+                    { text: "Nicht-Schaden vs. Gerechtigkeit", correct: false },
+                    { text: "Wahrhaftigkeit vs. Wirtschaftlichkeit", correct: false }
+                ],
+                explanation: "In der Pflege kollidieren oft der Respekt vor der Entscheidung (Autonomie) und das Fachwissen über das Notwendige (Gutes tun)."
+            },
+            {
+                question: "Was ist der erste notwendige Schritt, um ein ethisches Dilemma strukturiert zu lösen?",
+                options: [
+                    { text: "Den Klienten von der eigenen Meinung überzeugen.", correct: false },
+                    { text: "Fakten sammeln und die Situation wertfrei beschreiben.", correct: true },
+                    { text: "Sofort tun, was die erfahrenste Kollegin vorschlägt.", correct: false },
+                    { text: "Die Entscheidung auf den nächsten Tag verschieben.", correct: false }
+                ],
+                explanation: "Jede ethische Analyse beginnt mit der Situationserklärung. Ohne alle Fakten ist ein moralisches Urteil nicht möglich."
+            },
+            {
+                question: "Warum empfinden FaGe ein ethisches Dilemma oft als belastend?",
+                options: [
+                    { text: "Weil es keine Lösung gibt, die alle moralischen Prinzipien gleichzeitig voll erfüllt.", correct: true },
+                    { text: "Weil man dabei immer gegen das Gesetz verstösst.", correct: false },
+                    { text: "Weil man für die Entscheidung in der Regel keine Zeit bekommt.", correct: false },
+                    { text: "Weil der Arzt die endgültige Entscheidung allein treffen muss.", correct: false }
+                ],
+                explanation: "Das Gefühl der moralischen Unzufriedenheit (Moral Distress) entsteht, weil man immer einen 'Verrat' an einem Prinzip begehen muss."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackText = document.getElementById('feedback-text');
+        const explanationText = document.getElementById('explanation-text');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const nextBtn = document.getElementById('next-btn');
+        const finalScoreDisplay = document.getElementById('final-score');
+
+        function initQuiz() {
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            
+            const question = quizData[currentQuestionIndex];
+            questionText.innerText = question.question;
+            questionCounter.innerText = `Frage ${currentQuestionIndex + 1}/${quizData.length}`;
+            progressBar.style.width = `${((currentQuestionIndex) / quizData.length) * 100}%`;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option.text;
+                button.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-700 font-medium hover:border-blue-200 hover:bg-blue-50 transition-all';
+                button.onclick = () => selectOption(button, option);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(button, option) {
+            if (answered) return;
+            answered = true;
+
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (option.correct) {
+                button.classList.add('correct');
+                score++;
+                scoreDisplay.innerText = `Punkte: ${score}`;
+                showFeedback(true);
+            } else {
+                button.classList.add('wrong');
+                // Highlight the correct one
+                const correctOption = quizData[currentQuestionIndex].options.findIndex(o => o.correct);
+                allButtons[correctOption].classList.add('correct');
+                showFeedback(false);
+            }
+
+            nextBtn.classList.remove('hidden');
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerText = "Ergebnis anzeigen";
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackArea.className = "p-4 rounded-xl mb-6 border border-green-200 bg-green-50 text-green-800";
+                feedbackText.innerText = "Richtig!";
+            } else {
+                feedbackArea.className = "p-4 rounded-xl mb-6 border border-red-200 bg-red-50 text-red-800";
+                feedbackText.innerText = "Nicht ganz richtig.";
+            }
+            explanationText.innerText = quizData[currentQuestionIndex].explanation;
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            finalScoreDisplay.innerText = score;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreDisplay.innerText = "Punkte: 0";
+            resultsScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            nextBtn.innerText = "Nächste Frage";
+            initQuiz();
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
